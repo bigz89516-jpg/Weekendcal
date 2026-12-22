@@ -1,0 +1,11 @@
+{
+  "name": "سعراتي",
+  "short_name": "سعراتي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f1f4ef",
+  "theme_color": "#0f5a44",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
