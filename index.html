@@ -55,6 +55,8 @@ label{display:block;font-size:14px;color:var(--mut)}
 #pv big{font-size:34px;font-weight:700}
 #pv small{display:block;color:var(--mut)}
 .warn{color:var(--w);font-size:14px;margin:6px 0 0}
+.srch{display:flex;gap:8px}.srch input{flex:1}.srch button{white-space:nowrap}
+#vid{width:100%;border-radius:12px;background:#000;max-height:46vh;margin-top:10px}
 </style>
 </head>
 <body>
@@ -67,11 +69,14 @@ label{display:block;font-size:14px;color:var(--mut)}
 
 <dialog id="dlg">
 <div class="dh"><h3>إضافة إلى <span id="dm"></span></h3><button class="x" id="cl" aria-label="إغلاق">×</button></div>
-<div id="vs"><input id="q" type="search" placeholder="ابحث: كبسة، جريش، تمر..." autocomplete="off"><div id="res"></div><button class="lnk" id="tn">أضف أكلة غير موجودة</button></div>
+<div id="vs"><div class="srch"><input id="q" type="search" placeholder="ابحث: كبسة، جريش، تمر..." autocomplete="off"><button class="ghost" id="sc">مسح باركود</button></div><div id="res"></div><button class="lnk" id="tn">أضف أكلة غير موجودة</button></div>
 <div id="va" hidden><h4 id="fn"></h4>
 <div class="two"><label>الكمية<input id="qty" type="number" inputmode="decimal" min="0" step="0.5"></label><label>الوحدة<select id="unit"></select></label></div>
 <div id="pv"></div>
 <div class="two"><button class="btn" id="ok">أضف للوجبة</button><button class="ghost" id="bk">رجوع</button></div></div>
+<div id="vc" hidden><video id="vid" playsinline muted></video><p id="cs" class="empty"></p>
+<label>أو اكتب رقم الباركود<input id="bc" inputmode="numeric"></label>
+<div class="two"><button class="btn" id="bgo">بحث</button><button class="ghost" id="bx">رجوع</button></div></div>
 <div id="vn" hidden><h4>أكلة جديدة (القيم لكل 100 جم)</h4>
 <label>الاسم<input id="nn"></label>
 <div class="two"><label>سعرات<input id="nk" type="number" inputmode="decimal"></label><label>بروتين جم<input id="np" type="number" inputmode="decimal"></label><label>كارب جم<input id="nc" type="number" inputmode="decimal"></label><label>دهون جم<input id="nf" type="number" inputmode="decimal"></label><label>اسم الحصة (اختياري)<input id="npn" placeholder="صحن"></label><label>وزن الحصة جم<input id="npg" type="number" inputmode="decimal"></label></div>
@@ -136,7 +141,7 @@ $('#pr').onclick=()=>{day.setDate(day.getDate()-1);render()};
 $('#nx').onclick=()=>{day.setDate(day.getDate()+1);render()};
 $('#date').onclick=()=>{day=new Date();render()};
 
-function show(v){$('#vs').hidden=v!=='s';$('#va').hidden=v!=='a';$('#vn').hidden=v!=='n'}
+function show(v){if(v!=='c')stopCam();$('#vs').hidden=v!=='s';$('#va').hidden=v!=='a';$('#vc').hidden=v!=='c';$('#vn').hidden=v!=='n'}
 function openAdd(m){meal=m;$('#dm').textContent=m;$('#q').value='';show('s');list();$('#dlg').showModal()}
 function list(){
  const q=norm($('#q').value.trim());
@@ -156,7 +161,7 @@ function calc(){
  if(g>1000)w.push('الكمية كبيرة، تأكد من الجرامات');
  if(v.k>1500)w.push('الوجبة فوق 1500 سعرة، تأكد من الكمية');
  if(cur.k>=20&&Math.abs(mk(cur)-cur.k)>cur.k*.15)w.push('ماكروز هذا الصنف ما تطابق سعراته، راجع قيمه');
- $('#pv').innerHTML=`<big>${R(v.k)}</big> سعرة<small>بروتين ${R(v.p)} · كارب ${R(v.c)} · دهون ${R(v.f)} جم</small><small>تقديري، الفرق المتوقع بين 10% و15%</small>`+w.map(x=>`<p class="warn">${x}</p>`).join('');
+ $('#pv').innerHTML=`<big>${R(v.k)}</big> سعرة<small>بروتين ${R(v.p)} · كارب ${R(v.c)} · دهون ${R(v.f)} جم</small><small>تقديري، الفرق المتوقع بين 10% و15%</small>${cur.bc?'<small>القيم من Open Food Facts، قارنها بالعبوة</small>':''}`+w.map(x=>`<p class="warn">${x}</p>`).join('');
  return{g,v};
 }
 $('#qty').oninput=$('#unit').onchange=calc;
@@ -166,7 +171,7 @@ $('#ok').onclick=()=>{
  save();$('#dlg').close();render();
 };
 
-$('#tn').onclick=()=>{['nn','nk','np','nc','nf','npn','npg'].forEach(i=>$('#'+i).value='');$('#nw').innerHTML='';show('n')};
+$('#tn').onclick=()=>{newBc=null;['nn','nk','np','nc','nf','npn','npg'].forEach(i=>$('#'+i).value='');$('#nw').innerHTML='';show('n')};
 $('#nb').onclick=()=>show('s');
 function chk(){
  const k=+$('#nk').value,p=+$('#np').value||0,c=+$('#nc').value||0,f=+$('#nf').value||0,m=mk({p,c,f}),w=[];
@@ -179,10 +184,53 @@ function chk(){
 $('#ns').onclick=()=>{
  const n=$('#nn').value.trim(),k=+$('#nk').value;
  if(!n||!k){$('#nw').innerHTML='<p class="warn">اكتب الاسم والسعرات</p>';return}
- const pg=+$('#npg').value||0,f={n,k,p:+$('#np').value||0,c:+$('#nc').value||0,f:+$('#nf').value||0,pn:pg?($('#npn').value.trim()||'حصة'):'',pg};
+ const pg=+$('#npg').value||0,f={n,k,p:+$('#np').value||0,c:+$('#nc').value||0,f:+$('#nf').value||0,pn:pg?($('#npn').value.trim()||'حصة'):'',pg,bc:newBc||undefined};newBc=null;
  S.custom.unshift(f);save();pick(f);
 };
 
+let stream=null,zr=null,scanning=false,busy=false,newBc=null;
+function stopCam(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(zr){try{zr.reset()}catch(e){}zr=null}}
+async function startScan(){
+ show('c');$('#bc').value='';$('#cs').textContent='جاري تشغيل الكاميرا...';
+ try{
+  const v=$('#vid');
+  if('BarcodeDetector' in window){
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+   v.srcObject=stream;await v.play();scanning=true;
+   const d=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+   const loop=async()=>{if(!scanning)return;try{const r=await d.detect(v);if(r.length)return lookup(r[0].rawValue)}catch(e){}setTimeout(loop,250)};loop();
+  }else{
+   await new Promise((ok,no)=>{if(window.ZXing)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+   zr=new ZXing.BrowserMultiFormatReader();
+   zr.decodeFromVideoDevice(null,'vid',r=>{if(r)lookup(r.getText())});
+  }
+  $('#cs').textContent='وجّه الكاميرا للباركود';
+ }catch(e){$('#cs').textContent='ما اشتغلت الكاميرا، اكتب الرقم يدويا'}
+}
+async function lookup(raw){if(busy)return;busy=true;try{await look(raw)}finally{busy=false}}
+async function look(raw){
+ const code=String(raw).replace(/\D/g,'');
+ if(code.length<8){$('#cs').textContent='رقم الباركود غير صحيح';return}
+ stopCam();
+ const l=S.custom.find(f=>f.bc===code);if(l)return pick(l);
+ $('#cs').textContent='جاري البحث عن المنتج...';
+ try{
+  const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_ar,brands,nutriments,serving_quantity');
+  const j=await r.json(),p=j.product;
+  if(j.status===1&&p){
+   const n=p.nutriments||{},k=n['energy-kcal_100g']??(n['energy_100g']!=null?n['energy_100g']/4.184:null);
+   if(k!=null){
+    const sq=+p.serving_quantity||0,nm=(p.product_name_ar||p.product_name||'منتج')+(p.brands?' - '+p.brands.split(',')[0]:'');
+    const f={n:nm,k:+k,p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0,pn:sq?'حصة':'',pg:sq,bc:code};
+    S.custom.unshift(f);save();return pick(f);
+   }
+  }
+ }catch(e){$('#cs').textContent='تعذر الاتصال بقاعدة المنتجات. تأكد من الإنترنت أو أدخله يدويا.';return}
+ newBc=code;['nn','nk','np','nc','nf','npn','npg'].forEach(i=>$('#'+i).value='');show('n');
+ $('#nw').innerHTML='<p class="warn">المنتج غير موجود في القاعدة. اكتب قيمه من العبوة (لكل 100 جم) وينحفظ للمرة الجاية.</p>';
+}
+$('#sc').onclick=startScan;$('#bx').onclick=()=>show('s');$('#bgo').onclick=()=>lookup($('#bc').value);
+$('#dlg').addEventListener('close',stopCam);
 $('#gs').onclick=()=>{const g=S.goals;$('#gk').value=g.k;$('#gp').value=g.p;$('#gcb').value=g.c;$('#gf').value=g.f;$('#gd').showModal()};
 $('#gc').onclick=()=>$('#gd').close();
 $('#gsv').onclick=()=>{const k=+$('#gk').value,p=+$('#gp').value,c=+$('#gcb').value,f=+$('#gf').value;if(!(k&&p&&c&&f))return;S.goals={k,p,c,f};save();$('#gd').close();render()};
