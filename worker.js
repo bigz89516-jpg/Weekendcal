@@ -1,5 +1,6 @@
-// Cloudflare Worker: يخبي مفتاح Anthropic ويحلل صور الأكل
-// المتغيرات السرية المطلوبة: ANTHROPIC_KEY و APP_KEY
+// Cloudflare Worker (Gemini): يخبي مفتاح قوقل ويحلل صور الأكل
+// المتغيرات السرية المطلوبة: GEMINI_KEY و APP_KEY
+// اختياري: GEMINI_MODEL لتغيير اسم النموذج بدون تعديل الكود
 const ORIGIN = 'https://bigz89516-jpg.github.io';
 
 const SYS = `You analyze photos of meals, often Saudi/Gulf cuisine. Identify each distinct food item that is clearly visible and estimate its cooked weight in grams, using visual cues (plate size, hands, utensils, packaging, portion depth). Reply with ONLY one JSON object, no other text:
@@ -20,29 +21,32 @@ export default {
       const { image, mime, foods } = await req.json();
       if (!image || image.length > 3000000)
         return new Response('bad image', { status: 400, headers: cors });
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'x-api-key': env.ANTHROPIC_KEY,
-          'anthropic-version': '2023-06-01',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-5-6',
-          max_tokens: 1500,
-          system: SYS,
-          messages: [{
-            role: 'user',
-            content: [
-              { type: 'image', source: { type: 'base64', media_type: mime || 'image/jpeg', data: image } },
-              { type: 'text', text: 'Reference list: ' + (foods || []).join(' | ') },
-            ],
-          }],
-        }),
-      });
-      if (!r.ok) return new Response('upstream ' + r.status, { status: 502, headers: cors });
+      const model = env.GEMINI_MODEL || 'gemini-3.8-flash';
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'x-goog-api-key': env.GEMINI_KEY, 'content-type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYS }] },
+            contents: [{
+              role: 'user',
+              parts: [
+                { inline_data: { mime_type: mime || 'image/jpeg', data: image } },
+                { text: 'Reference list: ' + (foods || []).join(' | ') },
+              ],
+            }],
+            generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2000, temperature: 0.2 },
+          }),
+        }
+      );
+      if (!r.ok) {
+        const st = [400, 403, 404, 429].includes(r.status) ? r.status : 502;
+        return new Response('upstream ' + r.status, { status: st, headers: cors });
+      }
       const j = await r.json();
-      const t = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+      const parts = ((j.candidates || [])[0] || {}).content?.parts || [];
+      const t = parts.map(p => p.text || '').join('');
       const m = t.match(/\{[\s\S]*\}/);
       if (!m) return new Response('no json', { status: 502, headers: cors });
       return new Response(m[0], { headers: { ...cors, 'content-type': 'application/json' } });
