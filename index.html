@@ -69,7 +69,7 @@ label{display:block;font-size:14px;color:var(--mut)}
 
 <dialog id="dlg">
 <div class="dh"><h3>إضافة إلى <span id="dm"></span></h3><button class="x" id="cl" aria-label="إغلاق">×</button></div>
-<div id="vs"><div class="srch"><input id="q" type="search" placeholder="ابحث: كبسة، جريش، تمر..." autocomplete="off"><button class="ghost" id="sc">مسح باركود</button></div><div id="res"></div><button class="lnk" id="tn">أضف أكلة غير موجودة</button></div>
+<div id="vs"><div class="srch"><input id="q" type="search" placeholder="ابحث: كبسة، جريش، تمر..." autocomplete="off"><button class="ghost" id="sc">مسح باركود</button></div><div class="srch" style="margin-top:8px"><button class="ghost" id="ph" style="flex:1">صوّر أكلك (ذكاء اصطناعي)</button><input id="pf" type="file" accept="image/*" hidden></div><div id="res"></div><button class="lnk" id="tn">أضف أكلة غير موجودة</button></div>
 <div id="va" hidden><h4 id="fn"></h4>
 <div class="two"><label>الكمية<input id="qty" type="number" inputmode="decimal" min="0" step="0.5"></label><label>الوحدة<select id="unit"></select></label></div>
 <div id="pv"></div>
@@ -77,6 +77,8 @@ label{display:block;font-size:14px;color:var(--mut)}
 <div id="vc" hidden><video id="vid" playsinline muted></video><p id="cs" class="empty"></p>
 <label>أو اكتب رقم الباركود<input id="bc" inputmode="numeric"></label>
 <div class="two"><button class="btn" id="bgo">بحث</button><button class="ghost" id="bx">رجوع</button></div></div>
+<div id="vr" hidden><h4>تقدير الصورة</h4><p id="rs" class="empty"></p><div id="ri"></div><div id="rt"></div>
+<div class="two"><button class="btn" id="ra">أضف المحدد</button><button class="ghost" id="rb">رجوع</button></div></div>
 <div id="vn" hidden><h4>أكلة جديدة (القيم لكل 100 جم)</h4>
 <label>الاسم<input id="nn"></label>
 <div class="two"><label>سعرات<input id="nk" type="number" inputmode="decimal"></label><label>بروتين جم<input id="np" type="number" inputmode="decimal"></label><label>كارب جم<input id="nc" type="number" inputmode="decimal"></label><label>دهون جم<input id="nf" type="number" inputmode="decimal"></label><label>اسم الحصة (اختياري)<input id="npn" placeholder="صحن"></label><label>وزن الحصة جم<input id="npg" type="number" inputmode="decimal"></label></div>
@@ -87,6 +89,8 @@ label{display:block;font-size:14px;color:var(--mut)}
 <dialog id="gd">
 <div class="dh"><h3>الأهداف اليومية</h3><button class="x" id="gc" aria-label="إغلاق">×</button></div>
 <div class="two"><label>سعرات<input id="gk" type="number" inputmode="numeric"></label><label>بروتين جم<input id="gp" type="number" inputmode="numeric"></label><label>كارب جم<input id="gcb" type="number" inputmode="numeric"></label><label>دهون جم<input id="gf" type="number" inputmode="numeric"></label></div>
+<label>رابط خادم التحليل بالصور<input id="au" dir="ltr" placeholder="https://...workers.dev"></label>
+<label>الرمز السري<input id="ak" dir="ltr"></label>
 <div class="two"><button class="btn" id="gsv">احفظ</button><button class="ghost" id="ex">نسخة احتياطية</button></div>
 </dialog>
 
@@ -141,7 +145,7 @@ $('#pr').onclick=()=>{day.setDate(day.getDate()-1);render()};
 $('#nx').onclick=()=>{day.setDate(day.getDate()+1);render()};
 $('#date').onclick=()=>{day=new Date();render()};
 
-function show(v){if(v!=='c')stopCam();$('#vs').hidden=v!=='s';$('#va').hidden=v!=='a';$('#vc').hidden=v!=='c';$('#vn').hidden=v!=='n'}
+function show(v){if(v!=='c')stopCam();$('#vs').hidden=v!=='s';$('#va').hidden=v!=='a';$('#vc').hidden=v!=='c';$('#vr').hidden=v!=='r';$('#vn').hidden=v!=='n'}
 function openAdd(m){meal=m;$('#dm').textContent=m;$('#q').value='';show('s');list();$('#dlg').showModal()}
 function list(){
  const q=norm($('#q').value.trim());
@@ -229,11 +233,46 @@ async function look(raw){
  newBc=code;['nn','nk','np','nc','nf','npn','npg'].forEach(i=>$('#'+i).value='');show('n');
  $('#nw').innerHTML='<p class="warn">المنتج غير موجود في القاعدة. اكتب قيمه من العبوة (لكل 100 جم) وينحفظ للمرة الجاية.</p>';
 }
+let items=[];
+const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=no;im.src=URL.createObjectURL(f)});
+$('#ph').onclick=()=>{const a=S.ai||{};if(!a.u||!a.k){show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='إعداد التحليل بالصور ناقص: افتح "الأهداف" وأدخل رابط الخادم والرمز السري.';return}$('#pf').click()};
+$('#pf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)analyze(f)};
+async function analyze(f){
+ show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='جاري تحليل الصورة...';
+ try{
+  const ref=BASE.concat(S.custom),image=await shrink(f);
+  const r=await fetch(S.ai.u,{method:'POST',headers:{'content-type':'application/json','x-app-key':S.ai.k},body:JSON.stringify({image,mime:'image/jpeg',foods:ref.map(x=>x.n)})});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();
+  items=(j.items||[]).map(it=>{
+   const m=it.match?ref.find(x=>x.n===it.match):null,pr=it.per100||{},per=m||(it.per100?{k:+pr.k||0,p:+pr.p||0,c:+pr.c||0,f:+pr.f||0}:null);
+   return per?{n:m?m.n:it.label,ai:!m,g:R(+it.g||0),gmin:+it.gmin||0,gmax:+it.gmax||0,note:it.note||'',per,on:true}:null}).filter(Boolean);
+  $('#rs').textContent=items.length?'راجع الأصناف والجرامات وعدّل اللي تحس إنه غلط:':'ما قدرت أتعرف على أكل في الصورة.';
+  drawR();
+ }catch(e){$('#rs').textContent='تعذر التحليل ('+e.message+'). تأكد من الإنترنت ومن رابط الخادم والرمز.'}
+}
+function drawR(){
+ $('#ri').innerHTML=items.map((it,i)=>{
+  const r=it.g/100,w=[];
+  if(it.ai){w.push('غير موجود في مرجعك: القيم تقدير الذكاء الاصطناعي');if(it.per.k>=20&&Math.abs(mk(it.per)-it.per.k)>it.per.k*.15)w.push('ماكروزه ما تطابق سعراته')}
+  if(it.gmin>0&&it.gmax>it.gmin)w.push(`المدى المتوقع ${R(it.per.k*it.gmin/100)} إلى ${R(it.per.k*it.gmax/100)} سعرة`);
+  if(it.note)w.push(it.note);
+  return`<div class="row" style="align-items:flex-start"><input type="checkbox" data-on="${i}" ${it.on?'checked':''} style="width:auto;margin-top:8px"><div><b>${esc(it.n)}</b><small>${R(it.per.k*r)} سعرة · بروتين ${R(it.per.p*r)} · كارب ${R(it.per.c*r)} · دهون ${R(it.per.f*r)}</small>${w.map(x=>`<small class="warn">${esc(x)}</small>`).join('')}</div><input type="number" inputmode="decimal" data-g="${i}" value="${it.g}" style="width:84px"><small>جم</small></div>`}).join('');
+ const t=items.filter(x=>x.on).reduce((a,x)=>a+x.per.k*x.g/100,0);
+ $('#rt').innerHTML=items.length?`<p><b>المجموع ${R(t)} سعرة</b></p>`:'';
+}
+$('#ri').addEventListener('change',e=>{const t=e.target;if(t.dataset.g!=null)items[+t.dataset.g].g=+t.value||0;if(t.dataset.on!=null)items[+t.dataset.on].on=t.checked;drawR()});
+$('#ra').onclick=()=>{
+ const d=key(day),L=(S.log[d]=S.log[d]||[]);
+ items.filter(x=>x.on&&x.g>0).forEach(x=>{const r=x.g/100;L.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),m:meal,n:x.n+(x.ai?' (تقدير AI)':''),g:x.g,k:x.per.k*r,p:x.per.p*r,c:x.per.c*r,f:x.per.f*r})});
+ save();$('#dlg').close();render();
+};
+$('#rb').onclick=()=>show('s');
 $('#sc').onclick=startScan;$('#bx').onclick=()=>show('s');$('#bgo').onclick=()=>lookup($('#bc').value);
 $('#dlg').addEventListener('close',stopCam);
-$('#gs').onclick=()=>{const g=S.goals;$('#gk').value=g.k;$('#gp').value=g.p;$('#gcb').value=g.c;$('#gf').value=g.f;$('#gd').showModal()};
+$('#gs').onclick=()=>{const g=S.goals;$('#au').value=(S.ai||{}).u||'';$('#ak').value=(S.ai||{}).k||'';$('#gk').value=g.k;$('#gp').value=g.p;$('#gcb').value=g.c;$('#gf').value=g.f;$('#gd').showModal()};
 $('#gc').onclick=()=>$('#gd').close();
-$('#gsv').onclick=()=>{const k=+$('#gk').value,p=+$('#gp').value,c=+$('#gcb').value,f=+$('#gf').value;if(!(k&&p&&c&&f))return;S.goals={k,p,c,f};save();$('#gd').close();render()};
+$('#gsv').onclick=()=>{S.ai={u:$('#au').value.trim(),k:$('#ak').value.trim()};const k=+$('#gk').value,p=+$('#gp').value,c=+$('#gcb').value,f=+$('#gf').value;if(!(k&&p&&c&&f))return;S.goals={k,p,c,f};save();$('#gd').close();render()};
 $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='calories-backup-'+key(new Date())+'.json';a.click()};
 
 render();
