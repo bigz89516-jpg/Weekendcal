@@ -107,8 +107,12 @@ button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8
 <dialog id="gd">
 <div class="dh"><h3>الأهداف اليومية</h3><button class="x" id="gc" aria-label="إغلاق">×</button></div>
 <div class="two"><label>سعرات<input id="gk" type="number" inputmode="numeric"></label><label>بروتين جم<input id="gp" type="number" inputmode="numeric"></label><label>كارب جم<input id="gcb" type="number" inputmode="numeric"></label><label>دهون جم<input id="gf" type="number" inputmode="numeric"></label></div>
+<label>مفتاح Gemini الخاص بك (للتحليل بالذكاء الاصطناعي)<input id="ag" dir="ltr" placeholder="من aistudio.google.com/apikey"></label>
+<p class="empty">المفتاح يُحفظ على جوالك فقط. في المستوى المجاني قد تستخدم قوقل المحتوى لتحسين منتجاتها، فصوّر الأكل فقط.</p>
+<details><summary>خيارات متقدمة: خادم خاص</summary>
 <label>رابط خادم التحليل بالصور<input id="au" dir="ltr" placeholder="https://...workers.dev"></label>
 <label>الرمز السري<input id="ak" dir="ltr"></label>
+</details>
 <div class="two"><button class="btn" id="gsv">احفظ</button><button class="ghost" id="ex">نسخة احتياطية</button></div>
 </dialog>
 
@@ -269,13 +273,31 @@ $('#ol').onclick=async()=>{
   $('#res').innerHTML=res.map((f,i)=>`<button class="it" data-pick="${i}"><b>${esc(f.n)}</b><small>${R(f.k)} سعرة / 100 جم</small></button>`).join('')||'<p class="empty">ما لقيت نتائج. جرب وصف الأكلة بالخانة تحت وحللها بالذكاء الاصطناعي.</p>';
  }catch(e){$('#res').innerHTML='<p class="empty">تعذر البحث، تأكد من الإنترنت.</p>'}
 };
+const MODELS=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite'];
+const SYS=`You analyze photos of meals, often Saudi/Gulf cuisine. Identify each distinct food item that is clearly visible and estimate its cooked weight in grams, using visual cues (plate size, hands, utensils, packaging, portion depth). Reply with ONLY one JSON object, no other text:
+{"items":[{"label":"Arabic name","match":"exact name from the reference list, or null","g":number,"gmin":number,"gmax":number,"per100":{"k":number,"p":number,"c":number,"f":number},"note":"short Arabic note about assumptions such as oil, ghee, sauces or hidden ingredients"}]}
+Rules: set "match" only when the item truly corresponds to a reference-list entry, copying the name exactly; when match is set, omit per100. When match is null, give realistic per100 values (kcal, protein, carbs, fat per 100 g) for that food as prepared. Be conservative: do not invent items that are not visible or described. If a user description is provided, trust it over visual guesses for ingredients, cooking oil, quantities and brand or restaurant, and split a described dish into separate items when quantities are given. If there is no image, rely only on the description. For chain-restaurant or cafe items (for example Starbucks), use the published nutrition you know for the stated size; if unsure, give a conservative estimate and say so in note. If there is no food, return {"items":[]}.`;
+async function direct(key,image,text,ref){
+ const parts=[...(image?[{inline_data:{mime_type:'image/jpeg',data:image}}]:[]),{text:'Reference list: '+ref.map(x=>x.n).join(' | ')+(text?'\n\nUser description (authoritative for ingredients, quantities, cooking oil, brand or restaurant): '+text.slice(0,1500):'')}];
+ let last='';
+ for(const m of MODELS){
+  let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{signal:AbortSignal.timeout(25000),method:'POST',headers:{'x-goog-api-key':key,'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:8192,thinkingConfig:{thinkingLevel:'LOW'}}})})}catch(e){last=m+': '+(e.name==='TimeoutError'?'timeout':e.message);continue}
+  if(r.ok){const j=await r.json(),c=(j.candidates||[])[0]||{},t=((c.content||{}).parts||[]).map(p=>p.text||'').join(''),mm=t.match(/\{[\s\S]*\}/);if(mm)return JSON.parse(mm[0]);last=m+': no json';continue}
+  last=m+' '+r.status+': '+(await r.text()).slice(0,120);
+ }
+ throw new Error(last);
+}
 async function analyze(img){
  show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='جاري التحليل...';
  try{
   const ref=BASE.concat(S.custom),image=img,text=$('#dsc').value.trim();
-  const r=await fetch(S.ai.u,{signal:AbortSignal.timeout(60000),method:'POST',headers:{'content-type':'application/json','x-app-key':S.ai.k},body:JSON.stringify({image,text,mime:'image/jpeg',foods:ref.map(x=>x.n)})});
-  if(!r.ok){const t=await r.text();throw new Error(r.status+(t?' - '+t.slice(0,160):''))}
-  const j=await r.json();
+  let j;
+  if(S.ai.g){j=await direct(S.ai.g,image,text,ref)}
+  else{
+   const r=await fetch(S.ai.u,{signal:AbortSignal.timeout(90000),method:'POST',headers:{'content-type':'application/json','x-app-key':S.ai.k},body:JSON.stringify({image,text,mime:'image/jpeg',foods:ref.map(x=>x.n)})});
+   if(!r.ok){const t=await r.text();throw new Error(r.status+(t?' - '+t.slice(0,160):''))}
+   j=await r.json();
+  }
   items=(j.items||[]).map(it=>{
    const m=it.match?ref.find(x=>x.n===it.match):null,pr=it.per100||{},per=m||(it.per100?{k:+pr.k||0,p:+pr.p||0,c:+pr.c||0,f:+pr.f||0}:null);
    return per?{n:m?m.n:it.label,ai:!m,g:R(+it.g||0),gmin:+it.gmin||0,gmax:+it.gmax||0,note:it.note||'',per,on:true}:null}).filter(Boolean);
@@ -313,7 +335,7 @@ $('#bgo').onclick=()=>lookup($('#bc').value);
 $('#go').onclick=()=>{
  if(!pend&&!$('#dsc').value.trim())return;
  const a=S.ai||{};
- if(!a.u||!a.k){show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='إعداد التحليل ناقص: افتح "الأهداف" وأدخل رابط الخادم والرمز السري.';return}
+ if(!a.g&&(!a.u||!a.k)){show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='التحليل بالذكاء الاصطناعي يحتاج مفتاح Gemini مجاني: افتح "الأهداف" وضع مفتاحك (من aistudio.google.com/apikey).';return}
  analyze(pend);
 };
 function setE(v){$('#ek').value=R(v.k);$('#ep').value=R(v.p*10)/10;$('#ecb').value=R(v.c*10)/10;$('#ef').value=R(v.f*10)/10}
@@ -331,9 +353,9 @@ $('#es').onclick=()=>{const e=(S.log[key(day)]||[]).find(x=>x.id===eid);if(!e)re
 $('#edl').onclick=()=>{S.log[key(day)]=(S.log[key(day)]||[]).filter(x=>x.id!==eid);save();$('#ed').close();render()};
 $('#ec').onclick=()=>$('#ed').close();
 $('#dlg').addEventListener('close',stopCam);
-$('#gs').onclick=()=>{const g=S.goals;$('#au').value=(S.ai||{}).u||'';$('#ak').value=(S.ai||{}).k||'';$('#gk').value=g.k;$('#gp').value=g.p;$('#gcb').value=g.c;$('#gf').value=g.f;$('#gd').showModal()};
+$('#gs').onclick=()=>{const g=S.goals;$('#au').value=(S.ai||{}).u||'';$('#ak').value=(S.ai||{}).k||'';$('#ag').value=(S.ai||{}).g||'';$('#gk').value=g.k;$('#gp').value=g.p;$('#gcb').value=g.c;$('#gf').value=g.f;$('#gd').showModal()};
 $('#gc').onclick=()=>$('#gd').close();
-$('#gsv').onclick=()=>{S.ai={u:$('#au').value.trim(),k:$('#ak').value.trim()};const k=+$('#gk').value,p=+$('#gp').value,c=+$('#gcb').value,f=+$('#gf').value;if(!(k&&p&&c&&f))return;S.goals={k,p,c,f};save();$('#gd').close();render()};
+$('#gsv').onclick=()=>{S.ai={u:$('#au').value.trim(),k:$('#ak').value.trim(),g:$('#ag').value.trim()};const k=+$('#gk').value,p=+$('#gp').value,c=+$('#gcb').value,f=+$('#gf').value;if(!(k&&p&&c&&f))return;S.goals={k,p,c,f};save();$('#gd').close();render()};
 $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='calories-backup-'+key(new Date())+'.json';a.click()};
 
 render();
