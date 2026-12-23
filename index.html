@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f5a44">
+<meta name="theme-color" content="#1b4fb8">
 <title>سعراتي</title>
 <link rel="manifest" href="manifest.json">
 <script src="foods.js"></script>
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1f4ef;--ink:#15251f;--mut:#5d6f66;--card:#fff;--line:#dde4dc;--g:#0f5a44;--on:#fff;--p:#2c64c9;--c:#c98a00;--f:#bf4660;--w:#a4570b}
-@media(prefers-color-scheme:dark){:root{--bg:#101a16;--ink:#e6efe9;--mut:#9ab0a5;--card:#18251f;--line:#2a3b33;--g:#4fb893;--on:#06231a;--p:#7ba5f0;--c:#e5b43c;--f:#e27a90;--w:#f0a24d}}
+:root{--bg:#eef3fb;--ink:#13203a;--mut:#5a6a85;--card:#fff;--line:#d9e2f1;--g:#1b4fb8;--on:#fff;--p:#0e8f7e;--c:#c98a00;--f:#bf4660;--w:#a4570b}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1626;--ink:#e7eefc;--mut:#9fb0cf;--card:#16223a;--line:#27385a;--g:#6f9cff;--on:#07142d;--p:#4cc9b5;--c:#e5b43c;--f:#e27a90;--w:#f0a24d}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(32px + env(safe-area-inset-bottom))}
 main{max-width:560px;margin:auto;padding:0 16px}
@@ -58,7 +58,7 @@ label{display:block;font-size:14px;color:var(--mut)}
 .warn{color:var(--w);font-size:14px;margin:6px 0 0}
 .srch{display:flex;gap:8px}.srch input{flex:1}.srch button{white-space:nowrap}
 #vid{width:100%;border-radius:12px;background:#000;max-height:46vh;margin-top:10px}
-textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:inherit;margin-top:8px;resize:vertical}
+m=>m+rd('css.txt')
 </style>
 </head>
 <body>
@@ -71,14 +71,16 @@ textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius
 
 <dialog id="dlg">
 <div class="dh"><h3>إضافة إلى <span id="dm"></span></h3><button class="x" id="cl" aria-label="إغلاق">×</button></div>
-<div id="vs"><div class="srch"><input id="q" type="search" placeholder="ابحث: كبسة، جريش، تمر..." autocomplete="off"><button class="ghost" id="sc">مسح باركود</button></div><textarea id="dsc" rows="2" placeholder="اشرح وجبتك (اختياري): المكونات والكميات ونوع الزيت وطريقة الطبخ أو اسم المطعم..."></textarea><div class="srch" style="margin-top:8px"><button class="ghost" id="ph" style="flex:1">صوّر أكلك</button><button class="ghost" id="pt" style="flex:1">حلل الوصف بدون صورة</button><input id="pf" type="file" accept="image/*" hidden></div><button class="lnk" id="ol">ابحث في الإنترنت عن الاسم المكتوب في البحث</button><div id="res"></div><button class="lnk" id="tn">أضف أكلة غير موجودة</button></div>
+<div id="vs"><div class="srch"><input id="q" type="search" placeholder="ابحث: كبسة، جريش، تمر..." autocomplete="off"></div><div class="ics"><button class="ic" id="cam" aria-label="كاميرا" title="كاميرا"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="ic" id="gal" aria-label="صورة من المعرض" title="صورة من المعرض"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button><button class="ic" id="txt" aria-label="وصف الوجبة" title="وصف الوجبة"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button class="ic" id="ol" aria-label="بحث في الإنترنت" title="بحث في الإنترنت"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button><input id="pf" type="file" accept="image/*" hidden></div><div id="res"></div><button class="lnk" id="tn">أضف أكلة غير موجودة</button></div>
 <div id="va" hidden><h4 id="fn"></h4>
 <div class="two"><label>الكمية<input id="qty" type="number" inputmode="decimal" min="0" step="0.5"></label><label>الوحدة<select id="unit"></select></label></div>
 <div id="pv"></div>
 <div class="two"><button class="btn" id="ok">أضف للوجبة</button><button class="ghost" id="bk">رجوع</button></div></div>
 <div id="vc" hidden><video id="vid" playsinline muted></video><p id="cs" class="empty"></p>
-<label>أو اكتب رقم الباركود<input id="bc" inputmode="numeric"></label>
-<div class="two"><button class="btn" id="bgo">بحث</button><button class="ghost" id="bx">رجوع</button></div></div>
+<div class="two"><button class="btn" id="shot" aria-label="التقاط صورة" title="التقاط صورة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg></button><button class="ghost" id="bx" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+<label>أو اكتب رقم الباركود<input id="bc" inputmode="numeric"></label><button class="ghost" id="bgo" aria-label="بحث بالرقم" title="بحث بالرقم" style="width:100%;margin-top:8px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button></div>
+<div id="vd" hidden><img id="pv0" alt="" style="display:none;width:100%;max-height:34vh;object-fit:cover;border-radius:12px"><textarea id="dsc" rows="3" placeholder="اشرح وجبتك (اختياري): المكونات والكميات ونوع الزيت وطريقة الطبخ أو اسم المطعم..."></textarea>
+<div class="two"><button class="btn" id="go" aria-label="تحليل" title="تحليل"><svg viewBox="0 0 24 24"><path d="M12 3l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/></svg></button><button class="ghost" id="db" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
 <div id="vr" hidden><h4>تقدير الصورة</h4><p id="rs" class="empty"></p><div id="ri"></div><div id="rt"></div>
 <div class="two"><button class="btn" id="ra">أضف المحدد</button><button class="ghost" id="rb">رجوع</button></div></div>
 <div id="vn" hidden><h4>أكلة جديدة (القيم لكل 100 جم)</h4>
@@ -88,6 +90,13 @@ textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius
 <div class="two"><button class="btn" id="ns">احفظ</button><button class="ghost" id="nb">رجوع</button></div></div>
 </dialog>
 
+<dialog id="ed">
+<div class="dh"><h3>تعديل الوجبة</h3><button class="x" id="ec" aria-label="إغلاق">×</button></div>
+<label>الاسم<input id="en"></label>
+<div class="two"><label>الكمية جم<input id="eg" type="number" inputmode="decimal"></label><label>الوجبة<select id="em"></select></label><label>سعرات<input id="ek" type="number" inputmode="decimal"></label><label>بروتين جم<input id="ep" type="number" inputmode="decimal"></label><label>كارب جم<input id="ecb" type="number" inputmode="decimal"></label><label>دهون جم<input id="ef" type="number" inputmode="decimal"></label></div>
+<div id="ew"></div>
+<div class="two"><button class="btn" id="es">احفظ</button><button class="ghost" id="edl">حذف</button></div>
+</dialog>
 <dialog id="gd">
 <div class="dh"><h3>الأهداف اليومية</h3><button class="x" id="gc" aria-label="إغلاق">×</button></div>
 <div class="two"><label>سعرات<input id="gk" type="number" inputmode="numeric"></label><label>بروتين جم<input id="gp" type="number" inputmode="numeric"></label><label>كارب جم<input id="gcb" type="number" inputmode="numeric"></label><label>دهون جم<input id="gf" type="number" inputmode="numeric"></label></div>
@@ -141,10 +150,10 @@ function render(){
  $('#kb').style.width=Math.min(100,t.k/g.k*100)+'%';
  $('#macros').innerHTML=[['بروتين','p'],['كارب','c'],['دهون','f']].map(([n,x])=>`<div class="m ${x}"><b>${n}</b><span>${R(t[x])} / ${g[x]} جم</span><i><u style="width:${Math.min(100,t[x]/g[x]*100)}%"></u></i></div>`).join('');
  $('#meals').innerHTML=MEALS.map(m=>{const es=L.filter(e=>e.m===m),s=es.reduce((a,e)=>a+e.k,0);
-  return`<section><header><h2>${m}</h2><span>${R(s)} سعرة</span><button data-add="${m}">إضافة</button></header>${es.map(e=>`<div class="row"><div><b>${esc(e.n)}</b><small>${R(e.g)} جم · بروتين ${R(e.p)} · كارب ${R(e.c)} · دهون ${R(e.f)}</small></div><span>${R(e.k)}</span><button class="x" data-del="${e.id}" aria-label="حذف">×</button></div>`).join('')||'<p class="empty">ما سجلت شي</p>'}</section>`}).join('');
+  return`<section><header><h2>${m}</h2><span>${R(s)} سعرة</span><button data-add="${m}">إضافة</button></header>${es.map(e=>`<div class="row"><div data-edit="${e.id}"><b>${esc(e.n)}</b><small>${R(e.g)} جم · بروتين ${R(e.p)} · كارب ${R(e.c)} · دهون ${R(e.f)}</small></div><span>${R(e.k)}</span><button class="x" data-edit="${e.id}" aria-label="تعديل"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="x" data-del="${e.id}" aria-label="حذف">×</button></div>`).join('')||'<p class="empty">ما سجلت شي</p>'}</section>`}).join('');
 }
 document.addEventListener('click',e=>{
- const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]'),p=e.target.closest('[data-pick]');
+ const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]'),p=e.target.closest('[data-pick]'),w=e.target.closest('[data-edit]');if(w)openEdit(w.dataset.edit);
  if(a)openAdd(a.dataset.add);
  if(d){S.log[key(day)]=S.log[key(day)].filter(x=>x.id!==d.dataset.del);save();render()}
  if(p)pick(res[+p.dataset.pick]);
@@ -153,8 +162,8 @@ $('#pr').onclick=()=>{day.setDate(day.getDate()-1);render()};
 $('#nx').onclick=()=>{day.setDate(day.getDate()+1);render()};
 $('#date').onclick=()=>{day=new Date();render()};
 
-function show(v){if(v!=='c')stopCam();$('#vs').hidden=v!=='s';$('#va').hidden=v!=='a';$('#vc').hidden=v!=='c';$('#vr').hidden=v!=='r';$('#vn').hidden=v!=='n'}
-function openAdd(m){meal=m;$('#dm').textContent=m;$('#q').value='';$('#dsc').value='';show('s');list();$('#dlg').showModal()}
+function show(v){if(v!=='c')stopCam();$('#vs').hidden=v!=='s';$('#va').hidden=v!=='a';$('#vc').hidden=v!=='c';$('#vr').hidden=v!=='r';$('#vd').hidden=v!=='d';$('#vn').hidden=v!=='n'}
+function openAdd(m){meal=m;$('#dm').textContent=m;$('#q').value='';$('#dsc').value='';pend=null;show('s');list();$('#dlg').showModal()}
 function list(){
  const q=norm($('#q').value.trim());
  res=S.custom.concat(BASE).filter(f=>norm(f.n).includes(q)).slice(0,40);
@@ -216,7 +225,7 @@ async function startScan(){
    zr=new ZXing.BrowserMultiFormatReader();
    zr.decodeFromVideoDevice(null,'vid',r=>{if(r)lookup(r.getText())});
   }
-  $('#cs').textContent='وجّه الكاميرا للباركود';
+  $('#cs').textContent='الباركود يُقرأ تلقائيا. للأكل اضغط زر الالتقاط.';
  }catch(e){$('#cs').textContent='ما اشتغلت الكاميرا، اكتب الرقم يدويا'}
 }
 async function lookup(raw){if(busy)return;busy=true;try{await look(raw)}finally{busy=false}}
@@ -243,8 +252,6 @@ async function look(raw){
 }
 let items=[];
 const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=no;im.src=URL.createObjectURL(f)});
-$('#ph').onclick=()=>{const a=S.ai||{};if(!a.u||!a.k){show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='إعداد التحليل بالصور ناقص: افتح "الأهداف" وأدخل رابط الخادم والرمز السري.';return}$('#pf').click()};
-$('#pt').onclick=()=>{if(!$('#dsc').value.trim())return;if(!(S.ai&&S.ai.u&&S.ai.k)){$('#ph').onclick();return}analyze(null)};
 $('#ol').onclick=async()=>{
  const q=$('#q').value.trim();if(!q)return;
  $('#res').innerHTML='<p class="empty">جاري البحث في الإنترنت...</p>';
@@ -255,11 +262,10 @@ $('#ol').onclick=async()=>{
   $('#res').innerHTML=res.map((f,i)=>`<button class="it" data-pick="${i}"><b>${esc(f.n)}</b><small>${R(f.k)} سعرة / 100 جم</small></button>`).join('')||'<p class="empty">ما لقيت نتائج. جرب وصف الأكلة بالخانة تحت وحللها بالذكاء الاصطناعي.</p>';
  }catch(e){$('#res').innerHTML='<p class="empty">تعذر البحث، تأكد من الإنترنت.</p>'}
 };
-$('#pf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)analyze(f)};
-async function analyze(f){
+async function analyze(img){
  show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='جاري التحليل...';
  try{
-  const ref=BASE.concat(S.custom),image=f?await shrink(f):null,text=$('#dsc').value.trim();
+  const ref=BASE.concat(S.custom),image=img,text=$('#dsc').value.trim();
   const r=await fetch(S.ai.u,{method:'POST',headers:{'content-type':'application/json','x-app-key':S.ai.k},body:JSON.stringify({image,text,mime:'image/jpeg',foods:ref.map(x=>x.n)})});
   if(!r.ok)throw new Error(r.status);
   const j=await r.json();
@@ -287,7 +293,36 @@ $('#ra').onclick=()=>{
  save();$('#dlg').close();render();
 };
 $('#rb').onclick=()=>show('s');
-$('#sc').onclick=startScan;$('#bx').onclick=()=>show('s');$('#bgo').onclick=()=>lookup($('#bc').value);
+let pend=null,eid=null,eo=null;
+function snap(){const v=$('#vid');if(!v.videoWidth)return null;const s=Math.min(1,1024/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*s;c.height=v.videoHeight*s;c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+function toDesc(b64){pend=b64;const im=$('#pv0');if(b64){im.src='data:image/jpeg;base64,'+b64;im.style.display='block'}else{im.removeAttribute('src');im.style.display='none'}show('d');if(!b64)setTimeout(()=>$('#dsc').focus(),50)}
+$('#cam').onclick=startScan;
+$('#gal').onclick=()=>$('#pf').click();
+$('#txt').onclick=()=>toDesc(null);
+$('#pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{toDesc(await shrink(f))}catch(x){}};
+$('#shot').onclick=()=>{const d=snap();if(d)toDesc(d.split(',')[1])};
+$('#bx').onclick=()=>show('s');$('#db').onclick=()=>show('s');
+$('#bgo').onclick=()=>lookup($('#bc').value);
+$('#go').onclick=()=>{
+ if(!pend&&!$('#dsc').value.trim())return;
+ const a=S.ai||{};
+ if(!a.u||!a.k){show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='إعداد التحليل ناقص: افتح "الأهداف" وأدخل رابط الخادم والرمز السري.';return}
+ analyze(pend);
+};
+function setE(v){$('#ek').value=R(v.k);$('#ep').value=R(v.p*10)/10;$('#ecb').value=R(v.c*10)/10;$('#ef').value=R(v.f*10)/10}
+function chkE(){const k=+$('#ek').value,p=+$('#ep').value||0,c=+$('#ecb').value||0,f=+$('#ef').value||0,m=mk({p,c,f});$('#ew').innerHTML=k>=20&&Math.abs(m-k)>k*.15?`<p class="warn">الماكروز تعطي ${R(m)} سعرة والمدخل ${R(k)}، راجع الأرقام</p>`:''}
+function openEdit(id){
+ const e=(S.log[key(day)]||[]).find(x=>x.id===id);if(!e)return;
+ eid=id;eo={g:e.g,k:e.k,p:e.p,c:e.c,f:e.f};
+ $('#en').value=e.n;$('#eg').value=R(e.g*10)/10;
+ $('#em').innerHTML=MEALS.map(m=>`<option${m===e.m?' selected':''}>${m}</option>`).join('');
+ setE(e);chkE();$('#ed').showModal();
+}
+$('#eg').oninput=()=>{const r=eo.g?(+$('#eg').value||0)/eo.g:0;setE({k:eo.k*r,p:eo.p*r,c:eo.c*r,f:eo.f*r});chkE()};
+['ek','ep','ecb','ef'].forEach(i=>$('#'+i).addEventListener('input',chkE));
+$('#es').onclick=()=>{const e=(S.log[key(day)]||[]).find(x=>x.id===eid);if(!e)return;e.n=$('#en').value.trim()||e.n;e.g=+$('#eg').value||0;e.m=$('#em').value;e.k=+$('#ek').value||0;e.p=+$('#ep').value||0;e.c=+$('#ecb').value||0;e.f=+$('#ef').value||0;save();$('#ed').close();render()};
+$('#edl').onclick=()=>{S.log[key(day)]=(S.log[key(day)]||[]).filter(x=>x.id!==eid);save();$('#ed').close();render()};
+$('#ec').onclick=()=>$('#ed').close();
 $('#dlg').addEventListener('close',stopCam);
 $('#gs').onclick=()=>{const g=S.goals;$('#au').value=(S.ai||{}).u||'';$('#ak').value=(S.ai||{}).k||'';$('#gk').value=g.k;$('#gp').value=g.p;$('#gcb').value=g.c;$('#gf').value=g.f;$('#gd').showModal()};
 $('#gc').onclick=()=>$('#gd').close();
