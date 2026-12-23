@@ -273,15 +273,15 @@ async function analyze(img){
  show('r');$('#ri').innerHTML='';$('#rt').innerHTML='';$('#rs').textContent='جاري التحليل...';
  try{
   const ref=BASE.concat(S.custom),image=img,text=$('#dsc').value.trim();
-  const r=await fetch(S.ai.u,{method:'POST',headers:{'content-type':'application/json','x-app-key':S.ai.k},body:JSON.stringify({image,text,mime:'image/jpeg',foods:ref.map(x=>x.n)})});
-  if(!r.ok)throw new Error(r.status);
+  const r=await fetch(S.ai.u,{signal:AbortSignal.timeout(60000),method:'POST',headers:{'content-type':'application/json','x-app-key':S.ai.k},body:JSON.stringify({image,text,mime:'image/jpeg',foods:ref.map(x=>x.n)})});
+  if(!r.ok){const t=await r.text();throw new Error(r.status+(t?' - '+t.slice(0,160):''))}
   const j=await r.json();
   items=(j.items||[]).map(it=>{
    const m=it.match?ref.find(x=>x.n===it.match):null,pr=it.per100||{},per=m||(it.per100?{k:+pr.k||0,p:+pr.p||0,c:+pr.c||0,f:+pr.f||0}:null);
    return per?{n:m?m.n:it.label,ai:!m,g:R(+it.g||0),gmin:+it.gmin||0,gmax:+it.gmax||0,note:it.note||'',per,on:true}:null}).filter(Boolean);
   $('#rs').textContent=items.length?'راجع الأصناف والجرامات وعدّل اللي تحس إنه غلط:':'ما قدرت أتعرف على أكل في الصورة.';
   drawR();
- }catch(e){$('#rs').textContent='تعذر التحليل ('+e.message+'). تأكد من الإنترنت ومن رابط الخادم والرمز.'}
+ }catch(e){$('#rs').textContent=(e.name==='TimeoutError'?'استغرق التحليل وقتا طويلا، جرّب مرة ثانية.':'تعذر التحليل ('+e.message+'). تأكد من الإنترنت ومن رابط الخادم والرمز.')}
 }
 function drawR(){
  $('#ri').innerHTML=items.map((it,i)=>{
